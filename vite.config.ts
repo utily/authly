@@ -8,7 +8,6 @@ export default defineConfig({
 			reporter: ["text", "json", "html"],
 			enabled: true,
 			cleanOnRerun: true,
-			exclude: ["shim/**"],
 			thresholds: { statements: 95, branches: 90, functions: 95, lines: 95 }
 		},
 		globals: true,

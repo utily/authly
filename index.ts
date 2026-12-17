@@ -1,4 +1,3 @@
-import "./shim"
 import { Actor as authlyActor } from "./Actor"
 import { Algorithm as authlyAlgorithm } from "./Algorithm"
 import { Issuer as authlyIssuer } from "./Issuer"
