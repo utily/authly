@@ -12,8 +12,11 @@ export namespace Transformer {
 	)
 	export const { is, flawed } = type.bind()
 
-	export function create<S extends Record<string, unknown>, T extends Payload>(
-		transformer: Partial<Transformer<S, T>>
+	export function create<S extends Record<string, unknown>, T extends Payload = Payload>(
+		transformer: {
+			apply?: (payload: S | undefined) => Promise<NoInfer<T> | undefined> | NoInfer<T> | undefined
+			reverse?: (payload: NoInfer<T> | undefined) => Promise<NoInfer<S> | undefined> | NoInfer<S> | undefined
+		}
 	): Transformer<S, T> {
 		return {
 			apply: transformer.apply ? transformer.apply : (v: S | undefined) => v as any,

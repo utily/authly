@@ -29,6 +29,10 @@ const conversionMap: authly.Property.Converter.Configuration<typeof source, type
 const converter = new authly.Property.Converter<typeof source, typeof target>(conversionMap)
 
 describe("Converter", () => {
+	it("handles missing payload", async () => {
+		expect(await converter.apply(undefined)).toBeUndefined()
+		expect(await converter.reverse(undefined)).toBeUndefined()
+	})
 	it("Converter.Configuration.is", async () => {
 		expect(authly.Property.Converter.Configuration.is(conversionMap)).toBe(true)
 		expect(authly.Property.Converter.Configuration.is({ foo: { encode: (value: string) => value } })).toEqual(true)

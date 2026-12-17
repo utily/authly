@@ -8,16 +8,14 @@ const nestedObject = { foo: [{ foo: "bar" }, { inside: "outside" }] }
 const transformedNestedObject = { bar: [{ bar: "bar" }, { outside: "outside" }] }
 
 describe("Renamer", () => {
-	it("forward Transform", () => {
-		expect(propertyRenamer.apply(transformObject)).toEqual(transformedObject)
-	})
-	it("backward Transform", () => {
-		expect(propertyRenamer.reverse(transformedObject)).toEqual(transformObject)
-	})
-	it("Forward and backward Transform", () => {
-		expect(propertyRenamer.reverse(propertyRenamer.apply(transformObject))).toEqual(transformObject)
-	})
-	it("Nested Arrays", () => {
-		expect(propertyRenamer.apply(nestedObject)).toEqual(transformedNestedObject)
+	it("apply", () => expect(propertyRenamer.apply(transformObject)).toEqual(transformedObject))
+	it("reverse", () => expect(propertyRenamer.reverse(transformedObject)).toEqual(transformObject))
+	it("apply and reverse", () =>
+		expect(propertyRenamer.reverse(propertyRenamer.apply(transformObject))).toEqual(transformObject))
+	it("applies nested properties in arrays", () =>
+		expect(propertyRenamer.apply(nestedObject)).toEqual(transformedNestedObject))
+	it("handles missing payload", () => {
+		expect(propertyRenamer.apply(undefined)).toBeUndefined()
+		expect(propertyRenamer.reverse(undefined)).toBeUndefined()
 	})
 })

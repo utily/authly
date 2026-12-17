@@ -2,6 +2,12 @@ import { authly } from "../../index"
 
 describe("PropertyCrypto", () => {
 	const crypto = authly.Property.Crypto.create("secret", "encrypted", "things.encrypted")
+	it("handles missing payload and properties", async () => {
+		expect(await crypto.apply(undefined)).toBeUndefined()
+		expect(await crypto.reverse(undefined)).toBeUndefined()
+		expect(await crypto.apply({ iss: "issuer", iat: 123456789 })).toEqual({ iss: "issuer", iat: 123456789 })
+		expect(await authly.Property.Crypto.create(undefined, "encrypted")?.apply({ encrypted: "value" })).toEqual({})
+	})
 	it("encrypt", async () => {
 		const encrypted = await crypto.apply({
 			iss: "issuer",

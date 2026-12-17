@@ -10,9 +10,14 @@ describe("Verifier", () => {
 	const noneIssuer = authly.Issuer.create("audience", authly.Algorithm.none())
 	const defaultIssuedAt = 1570094329996
 	authly.Issuer.defaultIssuedAt = defaultIssuedAt
-	it("undefined", async () => expect(await verifier.verify(undefined, "audience")).toEqual(undefined))
-	it("not a token", async () => expect(await verifier.verify("not a token", "audience")).toEqual(undefined))
-	it("not.a.token", async () => expect(await verifier.verify("not.a.token", "audience")).toEqual(undefined))
+	authly.Verifier.staticNow = Math.floor(defaultIssuedAt / 1_000)
+	it.each([
+		{ description: "undefined", token: undefined },
+		{ description: "not a token", token: "not a token" },
+		{ description: "not.a.token", token: "not.a.token" }
+	])("verify rejects $description", async ({ token }) =>
+		expect(await verifier.verify(token, "audience")).toBeUndefined()
+	)
 	it("token without signature", async () =>
 		expect(await verifier.verify(noneIssuer && (await noneIssuer.sign({ alpha: "a" })), "audience")).toEqual(undefined))
 	it("token with valid signature", async () =>
@@ -22,7 +27,7 @@ describe("Verifier", () => {
 			iss: "audience",
 			token: expect.any(String)
 		}))
-	it("Verifying both standard base64 encoded and url base 64 encoded jwt.", async () => {
+	it("verifies unencoded payload base64url and base64 standard compatibility", async () => {
 		const json = { url: "https://example.com?param1=123", url2: "https://example.com?param1=321" }
 		const jwt = noneIssuer && (await noneIssuer.sign(json, 1570094329996))
 		const base64url =
@@ -34,7 +39,7 @@ describe("Verifier", () => {
 		expect(noneVerifier && (await noneVerifier.verify(base64url, "audience"))).toBeTruthy()
 		expect(noneVerifier && (await noneVerifier.verify(base64std, "audience"))).toBeTruthy()
 	})
-	it("Verifying both standard base64 encoded and url base 64 encoded jwt.", async () => {
+	it("verifies signed payload base64url and base64 standard compatibility", async () => {
 		const json = { url: "https://example.com?param1=123", url2: "https://example.com?param1=321" }
 		const jwt = validIssuer && (await validIssuer.sign(json, 1570094329996))
 		const base64url =
@@ -60,23 +65,35 @@ describe("Verifier", () => {
 		expect(verified.no).toEqual(undefined)
 		expect(verified.none).not.toEqual(undefined)
 	})
-	it("leniency", async () => {
-		const defaultIssuedAtSeconds = (authly.Verifier.staticNow = Math.floor(defaultIssuedAt / 1_000))
-		const signed = {
-			bigNegativeDifference: await validIssuer.sign({ iat: defaultIssuedAtSeconds - 120 }),
-			smallNegativeDifference: await validIssuer.sign({ iat: defaultIssuedAtSeconds - 30 }),
-			smallPositiveDifference: await validIssuer.sign({ iat: defaultIssuedAtSeconds + 30 }),
-			bigPositiveDifference: await validIssuer.sign({ iat: defaultIssuedAtSeconds + 120 })
-		}
-		const verified = {
-			bigNegativeDifference: await verifier.verify(signed.bigPositiveDifference),
-			smallNegativeDifference: await verifier.verify(signed.smallPositiveDifference),
-			smallPositiveDifference: await verifier.verify(signed.smallPositiveDifference),
-			bigPositiveDifference: await verifier.verify(signed.bigPositiveDifference)
-		}
-		expect(verified.bigNegativeDifference).toEqual(undefined)
-		expect(verified.smallNegativeDifference).not.toEqual(undefined)
-		expect(verified.smallPositiveDifference).not.toEqual(undefined)
-		expect(verified.bigPositiveDifference).toEqual(undefined)
+	it("authenticate requires bearer prefix", async () => {
+		const token = await validIssuer.sign({ alpha: "a" })
+		expect(await verifier.authenticate(`Bearer ${token}`, "audience")).toBeTruthy()
+		expect(await verifier.authenticate(token, "audience")).toBeUndefined()
+	})
+	it("rejects mismatched audience", async () => {
+		const issuer = authly.Issuer.create("issuer", authly.Algorithm.HS256("secret"))
+		issuer.audience = "audience"
+		const token = await issuer.sign({ alpha: "a" })
+		expect(await verifier.verify(token, "other-audience")).toBeUndefined()
+	})
+	it("rejects expired token", async () => {
+		const now = Math.floor(defaultIssuedAt / 1_000)
+		const token = await validIssuer.sign({ exp: now - 1 })
+		expect(await verifier.verify(token, "audience")).toBeUndefined()
+	})
+	it.each([
+		{ offset: -120, valid: false },
+		{ offset: -61, valid: false },
+		{ offset: -60, valid: true },
+		{ offset: -30, valid: true },
+		{ offset: 30, valid: true },
+		{ offset: 60, valid: true },
+		{ offset: 61, valid: false },
+		{ offset: 120, valid: false }
+	])("issued-at leniency at $offset seconds", async ({ offset, valid }) => {
+		const now = (authly.Verifier.staticNow = Math.floor(defaultIssuedAt / 1_000))
+		const token = await validIssuer.sign({ iat: now + offset })
+		const verified = await verifier.verify(token)
+		expect(verified !== undefined).toBe(valid)
 	})
 })

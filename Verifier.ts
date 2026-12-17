@@ -75,7 +75,7 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 			&& (await this.verifySignature(decoded.header, decoded.splitted))
 			&& this.verifyAudience(decoded.payload.aud, audience)
 			&& (decoded.payload.exp == undefined || decoded.payload.exp > now)
-			&& (decoded.payload.iat == undefined || decoded.payload.iat <= now + 60 || decoded.payload.iat <= now - 60)
+			&& (decoded.payload.iat == undefined || (decoded.payload.iat >= now - 60 && decoded.payload.iat <= now + 60))
 			? await this.transform(decoded.payload)
 			: undefined
 	}

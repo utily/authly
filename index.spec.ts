@@ -2,7 +2,7 @@ import { isoly } from "isoly"
 import { authly } from "./index"
 
 authly.Issuer.defaultIssuedAt = new Date("1970-01-01T13:37:42.000Z")
-authly.Verifier.staticNow = new Date("1970-01-01T14:07:42.000Z")
+authly.Verifier.staticNow = new Date("1970-01-01T13:37:42.000Z")
 
 describe("authly", () => {
 	it("none", async () => {
@@ -258,6 +258,7 @@ describe("authly", () => {
 		}
 	})
 	it("Don't accept corrupted signature", async () => {
+		authly.Verifier.staticNow = 50062
 		const token =
 			"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6NTAwNjIsImV4cCI6MTAwMDAwfQ.cxWMA8NJy2TAF3XPuyLuX08amCcjKI-GI4uLj2rHUhch4J3PUfzGemOBf7G3APP6z3oZ1u23XaReb9_I9MQtW1dGkQTJdRcXb237J6pk1HmL8MxRMFrLKJRgTtYzaf9-qrsatV-VJev5wKXVNGhmGEohY3goB_iK2q251do2MuW9uMSeusvOZMRHFAira4e8eSjlSniIqmq2RTXhOwy6JVSuVD2HUH0iQE3niw1GoBlbGx0C8kCQavAp6-Y24DXv3qunMw3NDfqdnvxc042ydbSPRwNGCofY9n4-vLMKYKimn-JG7lGy_75v1KbXm-H89TSMqidXB0klStJsRYpClqzm1ZcYrNBfZHp2gDkBAzA6ArCqRXyKAW3ILUWXpdJcasZv8LMzpGBt7Um4PQm6uYyzaR5hAxLl3TTWMMRu43QgvL4w9yL-dOKBGlL5unmGAQ0QTkik4cZfL4iOK5n9Dpli2lJmpu2MyBIJ70bFKPEvnCKyKkB2cmmek6eMG6obsH1FzgBgM_3eys6SHmCbBc6fuSaitIg1AwUEGbYsSlnR4PsI__kDP4CiWqXr2Dl_AXflJVgD7ykZCbZGJwsOkkuUfDgIizN_CIKqlX7SPxCYSbeRL6vJkonSLa2NDv--c9mhAKYOWXQXuBOl7E6TJx9EErI2XvBSPa7kyJdRbp8"
 
