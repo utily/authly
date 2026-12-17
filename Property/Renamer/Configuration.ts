@@ -4,10 +4,8 @@ export interface Configuration {
 	[key: string]: string
 }
 export namespace Configuration {
-	export const type = isly.named<Configuration>(
-		"authly.Property.Renamer.Configuration",
-		isly.record<Configuration>(isly.string(), isly.string())
-	)
-	export const is = type.is
-	export const flaw = type.flaw
+	export const type: isly.Record<Configuration> = isly
+		.record<Configuration>(isly.string(), isly.string())
+		.rename("authly.Property.Renamer.Configuration")
+	export const { is, flawed } = type.bind()
 }

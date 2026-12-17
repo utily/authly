@@ -1,15 +1,7 @@
 import { authly } from "../../index"
 
 const transformObject = { foo: "Some", inside: { foo: "Value", inside: { foo: "here" } } }
-const transformedObject = {
-	bar: "Some",
-	outside: {
-		bar: "Value",
-		outside: {
-			bar: "here",
-		},
-	},
-}
+const transformedObject = { bar: "Some", outside: { bar: "Value", outside: { bar: "here" } } }
 const transformMap = { foo: "bar", inside: "outside" }
 const propertyRenamer = new authly.Property.Renamer(transformMap)
 const nestedObject = { foo: [{ foo: "bar" }, { inside: "outside" }] }

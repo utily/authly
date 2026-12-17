@@ -1,6 +1,4 @@
 {
-	// See https://go.microsoft.com/fwlink/?LinkId=733558
-	// for the documentation about the tasks.json format
 	"version": "2.0.0",
 	"tasks": [
 		{
@@ -11,30 +9,12 @@
 				"kind": "build",
 				"isDefault": true
 			},
-			"problemMatcher": [
-				"$eslint-compact",
-				"$tsc"
-			]
+			"problemMatcher": ["$tsc"]
 		},
-		{
-			"label": "test",
-			"type": "npm",
-			"script": "test",
-			"group": {
-				"kind": "test",
-				"isDefault": true
-			},
-			"problemMatcher": [
-				"$eslint-compact",
-				"$tsc"
-			]
-		},
-		{
-			"type": "npm",
-			"script": "lint",
-			"problemMatcher": [
-				"$eslint-compact",
-			]
-		}
+		{ "type": "npm", "script": "lint" },
+		{ "label": "format", "type": "npm", "script": "format" },
+		{ "label": "test", "type": "npm", "script": "test" },
+		{ "label": "coverage", "type": "npm", "script": "coverage" },
+		{ "label": "clean", "type": "npm", "script": "clean" }
 	]
 }

@@ -12,12 +12,9 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 		if (algorithms.length > 0) {
 			this.algorithms = {}
 			for (const algorithm of algorithms)
-				if (this.algorithms[algorithm.name])
-					this.algorithms[algorithm.name].push(algorithm)
-				else
-					this.algorithms[algorithm.name] = [algorithm]
-		} else
-			this.algorithms = undefined
+				if (this.algorithms[algorithm.name]) this.algorithms[algorithm.name].push(algorithm)
+				else this.algorithms[algorithm.name] = [algorithm]
+		} else this.algorithms = undefined
 	}
 	private async decode(
 		token: string | Token | undefined
@@ -27,14 +24,12 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 		if (splitted && splitted.length >= 2) {
 			try {
 				const standard: cryptly.Base64.Standard = token?.match(/[/+]/) ? "standard" : "url"
-				const decoder = new cryptly.TextDecoder()
+				const decoder = new TextDecoder()
 				const header: Header = JSON.parse(decoder.decode(cryptly.Base64.decode(splitted[0], standard)))
 				const payload: Payload = JSON.parse(decoder.decode(cryptly.Base64.decode(splitted[1], standard)))
 				// converts milliseconds to seconds for backwards compatibility
-				if (payload.iat && payload.iat > 1000000000000)
-					payload.iat = Math.floor(payload.iat / 1000)
-				if (payload.exp && payload.exp > 1000000000000)
-					payload.exp = Math.floor(payload.exp / 1000)
+				if (payload.iat && payload.iat > 1000000000000) payload.iat = Math.floor(payload.iat / 1000)
+				if (payload.exp && payload.exp > 1000000000000) payload.exp = Math.floor(payload.exp / 1000)
 				payload.token = token
 				result = !payload
 					? undefined
@@ -64,10 +59,10 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 	}
 	private verifyAudience(audience: undefined | string | string[], allowed: string[]): boolean {
 		return (
-			audience == undefined ||
-			allowed.length == 0 ||
-			(typeof audience == "string" && allowed.some(a => a == audience)) ||
-			(Array.isArray(audience) && audience.some(a => allowed.some(ta => ta == a)))
+			audience == undefined
+			|| allowed.length == 0
+			|| (typeof audience == "string" && allowed.some(a => a == audience))
+			|| (Array.isArray(audience) && audience.some(a => allowed.some(ta => ta == a)))
 		)
 	}
 	async unpack(token: string | Token | undefined): Promise<T | undefined> {
@@ -76,11 +71,11 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 	async verify(token: string | Token | undefined, ...audience: string[]): Promise<T | undefined> {
 		const decoded = await this.decode(token)
 		const now = Verifier.now
-		return decoded &&
-			(await this.verifySignature(decoded.header, decoded.splitted)) &&
-			this.verifyAudience(decoded.payload.aud, audience) &&
-			(decoded.payload.exp == undefined || decoded.payload.exp > now) &&
-			(decoded.payload.iat == undefined || decoded.payload.iat <= now + 60 || decoded.payload.iat <= now - 60)
+		return decoded
+			&& (await this.verifySignature(decoded.header, decoded.splitted))
+			&& this.verifyAudience(decoded.payload.aud, audience)
+			&& (decoded.payload.exp == undefined || decoded.payload.exp > now)
+			&& (decoded.payload.iat == undefined || decoded.payload.iat <= now + 60 || decoded.payload.iat <= now - 60)
 			? await this.transform(decoded.payload)
 			: undefined
 	}
@@ -93,8 +88,8 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 		return Verifier.staticNow == undefined
 			? Math.floor(Date.now() / 1000)
 			: typeof Verifier.staticNow == "number"
-			? Verifier.staticNow
-			: Math.floor(Verifier.staticNow.getTime() / 1000)
+				? Verifier.staticNow
+				: Math.floor(Verifier.staticNow.getTime() / 1000)
 	}
 	static staticNow: undefined | Date | number
 	static create<T extends Payload>(): Verifier<T>
@@ -102,9 +97,9 @@ export class Verifier<T extends Payload> extends Actor<Verifier<T>> {
 	static create<T extends Payload>(...algorithms: (Algorithm | undefined)[]): Verifier<T> | undefined
 	static create<T extends Payload>(...algorithms: (Algorithm | undefined)[]): Verifier<T> | undefined {
 		return (
-			((algorithms.length == 0 || algorithms.some(a => !!a)) &&
-				new Verifier(...(algorithms.filter(a => !!a) as Algorithm[]))) ||
-			undefined
+			((algorithms.length == 0 || algorithms.some(a => !!a))
+				&& new Verifier(...(algorithms.filter(a => !!a) as Algorithm[])))
+			|| undefined
 		)
 	}
 }

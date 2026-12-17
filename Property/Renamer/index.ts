@@ -16,10 +16,8 @@ export class Renamer implements Transformer {
 	private remap(payload: Payload, mapping: Renamer.Configuration): Payload {
 		const result: Payload = {}
 		for (const key in payload)
-			if (key in mapping)
-				result[mapping[key]] = this.resolve(payload[key], mapping)
-			else
-				result[key] = this.resolve(payload[key], mapping)
+			if (key in mapping) result[mapping[key]] = this.resolve(payload[key], mapping)
+			else result[key] = this.resolve(payload[key], mapping)
 		return result
 	}
 	private resolve<T>(payload: T, mapping: Renamer.Configuration): T {
@@ -27,8 +25,7 @@ export class Renamer implements Transformer {
 		if (Array.isArray(payload)) {
 			result = []
 			payload.forEach(value => result.push(this.resolve(value, mapping)))
-		} else
-			result = typeof payload == "object" ? this.remap(payload as unknown as Payload, mapping) : payload
+		} else result = typeof payload == "object" ? this.remap(payload as unknown as Payload, mapping) : payload
 		return result as T
 	}
 }

@@ -7,10 +7,10 @@ export type Name = "none" | Name.Symmetric | Name.Asymmetric
 export namespace Name {
 	export import Symmetric = NameSymmetric
 	export import Asymmetric = NameAsymmetric
-	export const type = isly.named<Name>(
-		"authly.Algorithm.Name",
-		isly.union<Name, "none", Symmetric, Asymmetric>(isly.string("none"), Symmetric.type, Asymmetric.type)
-	)
-	export const is = type.is
-	export const flaw = type.flaw
+	export const type: isly.Union<Name> = isly
+		.string("value", "none")
+		.or(Name.Symmetric.type)
+		.or(Name.Asymmetric.type)
+		.rename("authly.Algorithm.Name")
+	export const { is, flawed } = type.bind()
 }

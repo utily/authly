@@ -1,13 +1,27 @@
 {
-	"extends": "./tsconfig.test.json",
 	"compilerOptions": {
+		"lib": ["ES2023", "DOM"],
+		"moduleResolution": "bundler",
+		"module": "ESNext",
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"target": "ES2022",
+		"allowJs": true,
+		"resolveJsonModule": true,
+		"strict": false,
+		"noImplicitAny": false,
+		"noImplicitOverride": true,
+		"noUncheckedIndexedAccess": false,
+		"strictNullChecks": true,
+		"noImplicitThis": true,
+		"noEmit": true,
+		"allowSyntheticDefaultImports": true,
+		"removeComments": true,
+		"preserveConstEnums": true,
+		"forceConsistentCasingInFileNames": true,
 		"declaration": true,
-		"sourceMap": true,
-		"sourceRoot": "../",
-		"outDir": "dist/mjs",
-		"allowJs": true
+		"types": ["vitest/globals"]
 	},
-	"files": [
-		"index.ts"
-	]
+	"include": ["**/*.ts"],
+	"exclude": ["coverage", "dist", "node_modules", "vite.config.ts"]
 }

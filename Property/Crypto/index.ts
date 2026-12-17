@@ -7,13 +7,16 @@ export class Crypto {
 	protected readonly encoder = new TextEncoder()
 	protected readonly decoder = new TextDecoder()
 	private properties: string[][]
-	private constructor(private secret: string, ...properties: string[]) {
+	private constructor(
+		private secret: string,
+		...properties: string[]
+	) {
 		this.properties = properties.map(p => p.split("."))
 	}
 	async apply(payload: Payload | undefined): Promise<Payload | undefined> {
 		return (
-			payload &&
-			this.process(
+			payload
+			&& this.process(
 				payload,
 				value => this.encoder.encode(JSON.stringify(value)),
 				value => cryptly.Base64.encode(value, "url")
@@ -22,8 +25,8 @@ export class Crypto {
 	}
 	async reverse(payload: Payload | undefined): Promise<Payload | undefined> {
 		return (
-			payload &&
-			this.process(
+			payload
+			&& this.process(
 				payload,
 				value => (typeof value == "string" ? cryptly.Base64.decode(value, "url") : new Uint8Array()),
 				value => JSON.parse(this.decoder.decode(value))
@@ -53,8 +56,7 @@ export class Crypto {
 				const data = preprocess(payload[property[0]])
 				const key = await new cryptly.Digester("SHA-512").digest(this.encoder.encode(secret))
 				const processed = new Uint8Array(data.length)
-				for (let index = 0; index < data.length; index++)
-					processed[index] = data[index] ^ key[index]
+				for (let index = 0; index < data.length; index++) processed[index] = data[index] ^ key[index]
 				result[property[0]] = postprocess(processed)
 			} else
 				result[property[0]] = await this.processProperty(

@@ -21,10 +21,8 @@ export class Remover {
 	private removeProperty(payload: Payload, property: string[]): Payload {
 		const result = { ...payload }
 		if (result[property[0]])
-			if (property.length == 1)
-				delete result[property[0]]
-			else
-				result[property[0]] = this.removeProperty(result[property[0]] as Payload, property.slice(1))
+			if (property.length == 1) delete result[property[0]]
+			else result[property[0]] = this.removeProperty(result[property[0]] as Payload, property.slice(1))
 		return result
 	}
 	static create(toRemove: string[]) {

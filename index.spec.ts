@@ -1,5 +1,6 @@
 import { isoly } from "isoly"
 import { authly } from "./index"
+
 authly.Issuer.defaultIssuedAt = new Date("1970-01-01T13:37:42.000Z")
 authly.Verifier.staticNow = new Date("1970-01-01T14:07:42.000Z")
 
@@ -22,7 +23,7 @@ describe("authly", () => {
 					aud: ["verifier", "audience"],
 					iat: 49062,
 					test: "test",
-					token,
+					token
 				})
 			}
 		}
@@ -43,7 +44,7 @@ describe("authly", () => {
 				aud: ["verifier", "audience"],
 				iat: 49062,
 				test: "test",
-				token,
+				token
 			})
 		}
 	})
@@ -66,7 +67,7 @@ describe("authly", () => {
 				aud: ["verifier", "audience"],
 				iat: 49062,
 				test: "test",
-				token,
+				token
 			})
 		}
 	})
@@ -91,7 +92,7 @@ describe("authly", () => {
 					aud: ["verifier", "audience"],
 					iat: 49062,
 					test: "test",
-					token,
+					token
 				})
 			}
 		}
@@ -106,7 +107,7 @@ describe("authly", () => {
 			aud: ["verifier", "audience"],
 			iat: 49062,
 			test: "test",
-			token,
+			token
 		})
 	})
 	it("HS256 + property encryption", async () => {
@@ -125,7 +126,7 @@ describe("authly", () => {
 			iat: 49062,
 			test: "test",
 			secret: "ibA5v8UURcnajvLpD4GUwJP6wCv4-YUKfg2JTA8Yy8u8s74Evmiza-2JWNXFT0IFC7mV",
-			token,
+			token
 		})
 		expect(await verifier.add(["property-key", "secret"]).verify(token)).toEqual({
 			iss: "issuer",
@@ -133,7 +134,7 @@ describe("authly", () => {
 			iat: 49062,
 			test: "test",
 			secret: { number: 1337, string: "The power of Attraction." },
-			token,
+			token
 		})
 	})
 	it("HS256 + property encryption + renamer", async () => {
@@ -144,7 +145,7 @@ describe("authly", () => {
 		issuer.audience = ["verifier", "audience"]
 		const token = await issuer.sign({
 			test: [{ test: "test" }],
-			toEncrypt: { number: 1337, string: "The power of Attraction." },
+			toEncrypt: { number: 1337, string: "The power of Attraction." }
 		})
 		const verifier = authly.Verifier.create(algorithm)
 		expect(verifier).toBeTruthy()
@@ -159,7 +160,7 @@ describe("authly", () => {
 			iat: 49062,
 			testing: [{ testing: "test" }],
 			toEncrypt: { number: 1337, string: "The power of Attraction." },
-			token,
+			token
 		})
 	})
 	it("HS256 + renamer + converter", async () => {
@@ -167,16 +168,16 @@ describe("authly", () => {
 			{
 				issued: {
 					encode: (value: string) => isoly.DateTime.epoch(value, "seconds"), // "encode" is never used, since Issuer creates the iat-value.
-					decode: (value: number) => isoly.DateTime.create(value),
+					decode: (value: number) => isoly.DateTime.create(value)
 				},
 				expires: {
 					encode: (value: string) => isoly.DateTime.epoch(value, "seconds"), // "encode" is never used, since Issuer creates the exp-value.
-					decode: (value: number) => isoly.DateTime.create(value),
+					decode: (value: number) => isoly.DateTime.create(value)
 				},
 				permissions: {
 					encode: (value: string[]) => value.map(v => v.charCodeAt(0)),
-					decode: (value: number[]) => value.map(v => String.fromCharCode(v)),
-				},
+					decode: (value: number[]) => value.map(v => String.fromCharCode(v))
+				}
 			},
 			new authly.Property.Renamer({
 				issuer: "iss",
@@ -185,18 +186,14 @@ describe("authly", () => {
 				expires: "exp",
 				email: "sub",
 				permissions: "per",
-				active: "act",
-			}),
+				active: "act"
+			})
 		]
 		const algorithm = authly.Algorithm.HS256("secret-key")
 		const issuer = authly.Issuer.create("myIssuer", algorithm).add(...transformers)
 		issuer.audience = "myAudience"
 		issuer.duration = 3600
-		const token = await issuer.sign({
-			email: "authly@smoothly.example.com",
-			permissions: ["A", "B"],
-			active: true,
-		})
+		const token = await issuer.sign({ email: "authly@smoothly.example.com", permissions: ["A", "B"], active: true })
 		const verifier = authly.Verifier.create(algorithm).add(...transformers)
 		expect(verifier).toBeTruthy()
 		expect(await verifier.verify(token)).toEqual({
@@ -209,7 +206,7 @@ describe("authly", () => {
 			active: true,
 			// This jwt look like this: {iss:"myIssuer", iat:49062, aud:"myAudience", exp:52662, sub:"authly@smoothly.example.com", per:[65,66], act:true}
 			token:
-				"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJteUlzc3VlciIsImlhdCI6NDkwNjIsImF1ZCI6Im15QXVkaWVuY2UiLCJleHAiOjUyNjYyLCJzdWIiOiJhdXRobHlAc21vb3RobHkuZXhhbXBsZS5jb20iLCJwZXIiOls2NSw2Nl0sImFjdCI6dHJ1ZX0.E_LeF6gyItQWGE7QU92GCtW1a3Jy3RfhRP1QySFNb3A",
+				"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJteUlzc3VlciIsImlhdCI6NDkwNjIsImF1ZCI6Im15QXVkaWVuY2UiLCJleHAiOjUyNjYyLCJzdWIiOiJhdXRobHlAc21vb3RobHkuZXhhbXBsZS5jb20iLCJwZXIiOls2NSw2Nl0sImFjdCI6dHJ1ZX0.E_LeF6gyItQWGE7QU92GCtW1a3Jy3RfhRP1QySFNb3A"
 		})
 	})
 	it("googleapis", async () => {
@@ -230,7 +227,7 @@ describe("authly", () => {
 			token_uri: "https://oauth2.googleapis.com/token",
 			auth_provider_x509_cert_url: "https://www.googleapis.com/oauth2/v1/certs",
 			client_x509_cert_url:
-				"https://www.googleapis.com/robot/v1/metadata/x509/utily-cloudly-analytics-dev%40prefab-backbone-377710.iam.gserviceaccount.com",
+				"https://www.googleapis.com/robot/v1/metadata/x509/utily-cloudly-analytics-dev%40prefab-backbone-377710.iam.gserviceaccount.com"
 		}
 
 		// The downloaded key from google has the private_key in PEM-format, transform it:
@@ -253,7 +250,7 @@ describe("authly", () => {
 			const token = await issuer.sign({
 				iss: privateKey.client_email,
 				sub: privateKey.client_email,
-				aud: "https://bigquery.googleapis.com/",
+				aud: "https://bigquery.googleapis.com/"
 			})
 			expect(token).toEqual(
 				"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImFhNzE3NDQzOTIwOWFhOWJmNjE1ZWUxMjk2ZjRlNTRiMzc5OTkwYzYifQ.eyJpc3MiOiJ1dGlseS1jbG91ZGx5LWFuYWx5dGljcy1kZXZAcHJlZmFiLWJhY2tib25lLTM3NzcxMC5pYW0uZ3NlcnZpY2VhY2NvdW50LmNvbSIsImlhdCI6NDkwNjIsImV4cCI6NTI2NjIsInN1YiI6InV0aWx5LWNsb3VkbHktYW5hbHl0aWNzLWRldkBwcmVmYWItYmFja2JvbmUtMzc3NzEwLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9iaWdxdWVyeS5nb29nbGVhcGlzLmNvbS8ifQ.cMbWO8u41HnwOKiMi-XaNxm9k185r6aFYSD0_a1aVG_hEaZcu8Y4o3dFMcdQCG2NLR-YopZKq4Q2MezOVAryP_FgIsBCsk42y7wktH9i-W0fchy_dtTl2bo_--Au7XxVAzr93LDV3sXusK03Uv3hsdwe4XvC_PUjPtU2KjAZ1fKv442bUMuORzTeGEvOJQP3CpGDfodM5567lKguXUSi7FqDQMHO00dSDxVopJLNRVSAqmx6dcSNdYKHJ4V7inffQn_KjDSVJeyoygBvYrui7ja_xcFGeHilsTV1zENnwP1Yt_LhO8XksrakvgZXxuypx8iGuoTo7-ufcrCuYzqulg"
@@ -283,7 +280,7 @@ describe("authly", () => {
 				iat: 50062,
 				exp: 100000,
 				token:
-					"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6NTAwNjIsImV4cCI6MTAwMDAwfQ.cxWMA8NJy2TAF3XPuyLuX08amCcjKI-GI4uLj2rHUhch4J3PUfzGemOBf7G3APP6z3oZ1u23XaReb9_I9MQtW1dGkQTJdRcXb237J6pk1HmL8MxRMFrLKJRgTtYzaf9-qrsatV-VJev5wKXVNGhmGEohY3goB_iK2q251do2MuW9uMSeusvOZMRHFAira4e8eSjlSniIqmq2RTXhOwy6JVSuVD2HUH0iQE3niw1GoBlbGx0C8kCQavAp6-Y24DXv3qunMw3NDfqdnvxc042ydbSPRwNGCofY9n4-vLMKYKimn-JG7lGy_75v1KbXm-H89TSMqidXB0klStJsRYpClqzm1ZcYrNBfZHp2gDkBAzA6ArCqRXyKAW3ILUWXpdJcasZv8LMzpGBt7Um4PQm6uYyzaR5hAxLl3TTWMMRu43QgvL4w9yL-dOKBGlL5unmGAQ0QTkik4cZfL4iOK5n9Dpli2lJmpu2MyBIJ70bFKPEvnCKyKkB2cmmek6eMG6obsH1FzgBgM_3eys6SHmCbBc6fuSaitIg1AwUEGbYsSlnR4PsI__kDP4CiWqXr2Dl_AXflJVgD7ykZCbZGJwsOkkuUfDgIizN_CIKqlX7SPxCYSbeRL6vJkonSLa2NDv--c9mhAKYOWXQXuBOl7E6TJx9EErI2XvBSPa7kyJdRbp8",
+					"eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiYWRtaW4iOnRydWUsImlhdCI6NTAwNjIsImV4cCI6MTAwMDAwfQ.cxWMA8NJy2TAF3XPuyLuX08amCcjKI-GI4uLj2rHUhch4J3PUfzGemOBf7G3APP6z3oZ1u23XaReb9_I9MQtW1dGkQTJdRcXb237J6pk1HmL8MxRMFrLKJRgTtYzaf9-qrsatV-VJev5wKXVNGhmGEohY3goB_iK2q251do2MuW9uMSeusvOZMRHFAira4e8eSjlSniIqmq2RTXhOwy6JVSuVD2HUH0iQE3niw1GoBlbGx0C8kCQavAp6-Y24DXv3qunMw3NDfqdnvxc042ydbSPRwNGCofY9n4-vLMKYKimn-JG7lGy_75v1KbXm-H89TSMqidXB0klStJsRYpClqzm1ZcYrNBfZHp2gDkBAzA6ArCqRXyKAW3ILUWXpdJcasZv8LMzpGBt7Um4PQm6uYyzaR5hAxLl3TTWMMRu43QgvL4w9yL-dOKBGlL5unmGAQ0QTkik4cZfL4iOK5n9Dpli2lJmpu2MyBIJ70bFKPEvnCKyKkB2cmmek6eMG6obsH1FzgBgM_3eys6SHmCbBc6fuSaitIg1AwUEGbYsSlnR4PsI__kDP4CiWqXr2Dl_AXflJVgD7ykZCbZGJwsOkkuUfDgIizN_CIKqlX7SPxCYSbeRL6vJkonSLa2NDv--c9mhAKYOWXQXuBOl7E6TJx9EErI2XvBSPa7kyJdRbp8"
 			})
 		}
 	})

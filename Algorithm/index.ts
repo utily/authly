@@ -9,7 +9,10 @@ export class Algorithm {
 	 * If set, the property will be included in JWT-header by the Issuer.
 	 */
 	public kid?: Header["kid"]
-	private constructor(readonly name: AlgorithmName, private readonly signer: cryptly.Signer) {}
+	private constructor(
+		readonly name: AlgorithmName,
+		private readonly signer: cryptly.Signer
+	) {}
 
 	async sign(data: Uint8Array): Promise<Uint8Array>
 	async sign(data: string): Promise<string>

@@ -6,4 +6,4 @@ import { Renamer } from "./Renamer"
 import { Transformer } from "./Transformer"
 import { TypeGuard } from "./TypeGuard"
 
-export { Converter, Configuration, Crypto, Remover, Renamer, Transformer, TypeGuard }
+export { Configuration, Converter, Crypto, Remover, Renamer, Transformer, TypeGuard }
